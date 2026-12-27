@@ -50,6 +50,19 @@ dialog input{font:1.2rem Gaegu,cursive;width:100%;box-sizing:border-box;padding:
 body.locked #sky.lock{filter:saturate(.7)}
 body.locked .lock .l{opacity:1}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
+.stage{position:fixed;inset:0;z-index:4;background:#0b0a22aa;display:grid;place-items:center;overflow:hidden}
+.ev{position:relative;width:240px;height:150px;perspective:600px;animation:pop .4s}
+.ev i{position:absolute;inset:0}
+.back{background:#c9556f;border-radius:8px}
+.paper{margin:14px 16px;background:#fff8e7;border-radius:6px;animation:slide 1s 1s ease-out forwards}
+.front{background:#e8748c;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px}
+.flap{background:#f28aa0;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;animation:flap .8s .3s ease-in-out forwards}
+@keyframes flap{50%{z-index:0}to{transform:rotateX(180deg);z-index:0}}
+@keyframes slide{to{translate:0 -100px}}
+.big{width:220px;animation:big 3.2s ease-in forwards;filter:drop-shadow(0 0 40px #ff9a3c)}
+.big svg{width:100%;display:block}
+@keyframes big{0%{scale:0}18%{scale:1.2}28%{scale:1}45%{translate:0 0}100%{translate:0 -100vh;scale:.25}}
+@media(prefers-reduced-motion:reduce){.ev,.ev i,.big{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body>
@@ -107,7 +120,7 @@ function start(){
 <path class="fl" d="M50 98Q60 110 50 117Q40 110 50 98Z" fill="#fffdf0"/></svg>`; b.setAttribute("aria-label","Lantern "+(i+1));
     b.onclick = e=>{
       if(locked()) return later();
-      b.classList.add("go");
+      b.classList.add("go"); noise(1.5,250,1800,.3); chime(.2);
       const q=b.getBoundingClientRect(), bx=q.x+q.width/2, by=q.y+q.height/2;
       const f=Object.assign(document.createElement("div"),{className:"flash"});
       f.style.setProperty("--x",bx+"px"); f.style.setProperty("--y",by+"px");
@@ -130,12 +143,28 @@ $("box").addEventListener("close",()=>{
 });
 start();
 
+// sounds, made in the browser so no audio files are needed
+let A;
+function audio(){A=A||new (window.AudioContext||window.webkitAudioContext)();A.resume();return A}
+function noise(dur,from,to,vol,delay=0){const a=audio(),t=a.currentTime+delay,b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type="bandpass";
+  f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  src.connect(f).connect(g).connect(a.destination);src.start(t)}
+function chime(delay=0){const a=audio();[523,659,784,1047].forEach((hz,i)=>{const t=a.currentTime+delay+i*.12,o=a.createOscillator(),g=a.createGain();
+  o.frequency.value=hz;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}
+function stage(html,ms,then){const d=Object.assign(document.createElement("div"),{className:"stage",innerHTML:html});
+  document.body.appendChild(d);setTimeout(()=>{d.remove();then()},ms)}
+
 // extras
 const locked = () => !location.hash.includes("preview") && Date.now() < new Date(2027,0,1);
 function add(tag,props){const el=Object.assign(document.createElement(tag),props);$("extra").appendChild(el);return el}
 function say(text){$("extra").innerHTML="";$("msg").textContent=text;if(!$("box").open)$("box").showModal()}
 function later(){say("Not yet, my princess. This opens at midnight.")}
-$("env").onclick=()=>locked()?later():say(LETTER);
+$("env").onclick=()=>{if(locked())return later();
+  noise(.5,900,3500,.35,.3);noise(.6,3000,1200,.25,1);chime(1.6);
+  stage('<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>',2300,()=>say(LETTER))};
 $("jar").onclick=()=>say(REASONS[Math.random()*REASONS.length|0]);
 $("date").onclick=()=>{say("Which would you like? Only if you want to.");
   DATES.forEach(d=>add("button",{textContent:d,className:"btn",onclick:()=>{
@@ -146,8 +175,12 @@ $("wish").onclick=()=>{say("Type your wish, then let it fly.");
   const i=add("input",{maxLength:100,ariaLabel:"Your wish"});
   add("button",{textContent:"Let it fly",className:"btn",onclick:()=>{
     if(!i.value.trim())return;
-    const w=i.value;burst(innerWidth/2,innerHeight/2,80);
-    say("\uD83C\uDFEE "+w+" (Screenshot this if you want to share it.)")}})};
+    const w=i.value;$("box").close();
+    const svg=document.querySelector("#sky svg").outerHTML;
+    noise(.25,1500,400,.5);chime(.3);noise(2,250,2000,.3,1.3);
+    burst(innerWidth/2,innerHeight/2,80);
+    stage('<div class="big">'+svg+'</div>',3200,()=>
+    say("\uD83C\uDFEE "+w+" (Screenshot this if you want to share it.)"))}})};
 $("song").onclick=()=>SONG?window.open(SONG,"_blank","noopener"):say("Our song is coming soon.");
 $("heart").onclick=()=>{show();say("You found my hidden heart. It was yours anyway.")};
 document.body.classList.toggle("locked",locked());
