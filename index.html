@@ -92,6 +92,17 @@ dialog.letter #sign{display:none}
 @keyframes fall{to{translate:0 1.2em;rotate:25deg;opacity:0}}
 @keyframes drop{from{translate:0 -1.2em;scale:1.6;opacity:0}}
 @media(prefers-reduced-motion:reduce){.old{display:none}.new{animation:none!important}}
+.ev{width:300px;height:196px;filter:drop-shadow(0 18px 24px #000c) drop-shadow(0 0 30px #ffb34755)}
+.ev .back{z-index:0;border-radius:6px;background:repeating-linear-gradient(45deg,#7d1f36 0 8px,#8f2a42 8px 16px);border:4px solid #d9bd8f;box-sizing:border-box}
+.ev .paper{z-index:1;margin:12px 16px;border-radius:3px;background:repeating-linear-gradient(#fffaf0 0 17px,#e6d5b8 17px 18px);box-shadow:0 -3px 8px #0005}
+.ev .front{z-index:2;border-radius:6px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(33deg,transparent 49.6%,#a98a5c66 50%,transparent 52%) left/50% 100% no-repeat,linear-gradient(-33deg,transparent 49.6%,#a98a5c66 50%,transparent 52%) right/50% 100% no-repeat,radial-gradient(circle at 50% 110%,#fff6e0,#ecd5ab 70%,#d8bb8a)}
+.ev .flap{z-index:3;clip-path:polygon(0 0,100% 0,54% 61%,50% 63%,46% 61%);background:linear-gradient(#d9bd8f,#f4e2bd 60%,#fff3d6)}
+.ev b{position:absolute;z-index:4;pointer-events:none}
+.to{left:0;right:0;bottom:16px;text-align:center;color:#6b3a22;font:italic 700 1.2rem Georgia,serif}
+.seal{left:124px;top:96px;width:52px;height:52px;border-radius:47% 53% 50% 50%;display:grid;place-items:center;font-size:1.6rem;color:#f3a3a3;background:radial-gradient(circle at 35% 30%,#d4434f,#a3182b 55%,#6e0b19);box-shadow:0 0 0 4px #8d1222,0 5px 8px #0008,inset 0 0 0 5px #8a1020,inset 0 2px 8px #ff8a8a}
+.black.open .seal{animation:break .5s forwards}
+@keyframes break{40%{scale:1.3}to{scale:.4;opacity:0;rotate:40deg;translate:0 30px}}
+.black.open .tap span{visibility:hidden}
 </style>
 </head>
 <body>
@@ -212,7 +223,7 @@ const locked = () => !location.hash.includes("preview") && Date.now() < new Date
 function add(tag,props){const el=Object.assign(document.createElement(tag),props);$("extra").appendChild(el);return el}
 function say(text){$("extra").innerHTML="";$("msg").textContent=text;if(!$("box").open)$("box").showModal()}
 function later(){say("Not yet, my princess. This opens at midnight.")}
-const ENV='<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>';
+const ENV='<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i><b class="to">To: Caila Mae</b><b class="seal">♥</b></div>';
 function envelope(){
   const d=Object.assign(document.createElement("div"),{className:"stage black"});
   d.innerHTML='<button class="tap">'+ENV+'<span>Tap to open</span></button>';
