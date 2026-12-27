@@ -113,6 +113,7 @@ dialog.letter #sign{display:none}
 @keyframes pulse{to{scale:1.08}}
 .num{font:900 55vmin Georgia,serif;color:#ffd76a;text-shadow:0 0 30px #ffb347,0 0 60px #ff8fb8;animation:num 1s both}
 @keyframes num{from{scale:2;opacity:0}30%{scale:1;opacity:1}to{scale:.8;opacity:.4}}
+.stage .hint{position:absolute;bottom:40px}
 </style>
 </head>
 <body>
@@ -350,12 +351,17 @@ requestAnimationFrame(draw);
 // countdown to midnight, on her phone's clock
 let wasBefore=Date.now()<NEW_YEAR;
 let ten, last;
+addEventListener("pointerdown",()=>audio()); // phones only allow sound after a tap
+function tock(n){const a=audio(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.frequency.value=n<=3?1320:880;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+.26)}
 function tick(){
   const n=Math.ceil((NEW_YEAR-Date.now())/1000);
   if(n>0&&n<=10){
     if(!ten){if($("box").open)$("box").close();ten=document.body.appendChild(Object.assign(document.createElement("div"),{className:"stage black"}))}
-    if(n!==last){last=n;ten.innerHTML='<b class="num">'+n+'</b>';if(A)chime()}
-  } else if(ten){ten.remove();ten=null}
+    if(n!==last){last=n;ten.innerHTML='<b class="num">'+n+'</b>';if(A)tock(n);
+      if(!A||A.state!=="running")ten.insertAdjacentHTML("beforeend",'<p class="hint">Tap for sound 🔊</p>')}
+  } else if(ten){ten.remove();ten=null;if(A&&n<=0){bang();setTimeout(bang,350);chime(.3)}}
   const s=Math.max(0,Math.floor((NEW_YEAR-Date.now())/1000));
   if(!s){
     $("count").textContent="Happy New Year, my princess!";
