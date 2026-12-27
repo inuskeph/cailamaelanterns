@@ -84,6 +84,14 @@ dialog.letter #sign{display:none}
 @keyframes shine{to{background-position:-250% 0}}
 @keyframes yearin{from{scale:0;rotate:-12deg;opacity:0}}
 @media(prefers-reduced-motion:reduce){.year,.year span{animation:none}}
+.year p{display:flex;margin:0;font-size:34vmin}
+.year em{display:grid;font-style:normal}
+.year em span{grid-area:1/1}
+.old{animation:shine 3s linear infinite,fall .9s 1.6s ease-in forwards!important}
+.new{animation:shine 3s linear infinite,drop 1s 2.1s cubic-bezier(.2,1.6,.4,1) both!important}
+@keyframes fall{to{translate:0 1.2em;rotate:25deg;opacity:0}}
+@keyframes drop{from{translate:0 -1.2em;scale:1.6;opacity:0}}
+@media(prefers-reduced-motion:reduce){.old{display:none}.new{animation:none!important}}
 </style>
 </head>
 <body>
@@ -223,8 +231,9 @@ function finale(){
   word("Happy New Year, my pretty queen! 👑");
   setTimeout(()=>word("I love you ❤️"),3000);
   setTimeout(()=>{d.innerHTML="";c.style.zIndex=5;
-    document.body.appendChild(Object.assign(document.createElement("div"),{className:"year",innerHTML:"<span>2027</span>"}));
+    document.body.appendChild(Object.assign(document.createElement("div"),{className:"year",innerHTML:"<p><span>20</span><em><span class='old'>26</span><span class='new'>27</span></em></p>"}));
     for(let i=0;i<40;i++)setTimeout(()=>{launch();if(i%3==0){noise(.7,2000,120,.35);boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},i*150)},6200);
+  setTimeout(()=>{noise(.6,1500,300,.3);chime(.4)},7800);
   setTimeout(()=>setInterval(()=>{if(!document.hidden){launch();noise(.7,2000,120,.2);boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},900),6200);
 }
 $("wish").onclick=()=>{if(locked())return later();
