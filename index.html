@@ -64,6 +64,11 @@ body.locked .lock .l{opacity:1}
 @keyframes big{0%{scale:0}18%{scale:1.2}28%{scale:1}45%{translate:0 0}100%{translate:0 -100vh;scale:.25}}
 @media(prefers-reduced-motion:reduce){.ev,.ev i{animation-duration:.01s;animation-delay:0s}.big{animation:calm 3.2s forwards}}
 @keyframes calm{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0;translate:0 -60px}}
+dialog .btn{background:var(--dark);color:var(--paper);display:block;width:100%;margin:10px 0}
+dialog input{background:#fff;color:#222}
+dialog:has(input){margin-top:8vh}
+dialog:has(input) #sign,dialog:has(input) #close{display:none}
+dialog:has(input)::after{content:"Tap outside to cancel";font-size:1rem}
 </style>
 </head>
 <body>
@@ -134,6 +139,7 @@ function start(){
   });
 }
 $("close").onclick = ()=>$("box").close();
+$("box").addEventListener("click",e=>{if(e.target===$("box"))$("box").close()});
 $("box").addEventListener("close",()=>{
   $("sky").style.pointerEvents = "";
   if(done) return;
