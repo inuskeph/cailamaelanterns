@@ -109,6 +109,8 @@ dialog.letter #sign{display:none}
 .float svg{width:100%}
 @keyframes float{to{translate:0 -115vh}}
 @media(prefers-reduced-motion:reduce){.float{display:none}}
+.fire{font-size:1.6rem;box-shadow:0 0 30px #ffb347;animation:pop .6s,pulse 1.2s .6s ease-in-out infinite alternate}
+@keyframes pulse{to{scale:1.08}}
 </style>
 </head>
 <body>
@@ -257,10 +259,20 @@ function finale(){
   const word=t=>{d.innerHTML='<p class="word">'+t+'</p>';chime()};
   word("Happy New Year, my pretty queen! 👑");
   setTimeout(()=>word("I love you ❤️"),3000);
-  setTimeout(()=>{d.innerHTML="";c.style.zIndex=5;
+  // she fires one big firework herself
+  setTimeout(()=>{d.innerHTML="";
+    d.appendChild(Object.assign(document.createElement("button"),{className:"btn fire",textContent:"🎆 Fire our firework",onclick:e=>{
+      e.stopPropagation(); e.target.remove(); c.style.zIndex=5; audio();
+      R.push({x:innerWidth/2,y:innerHeight,top:innerHeight*.35,big:true});
+      setTimeout(rest,3800)}}))},6200);
+  function bigBoom(px,py){bang();setTimeout(bang,250);
+    [[4.5,"#ffd27a"],[7,"#ff8fb8"],[9.5,"#fff4df"]].forEach(([v,col],k)=>setTimeout(()=>{
+      for(let i=0;i<130;i++){const a=i/130*6.283;P.push({x:px,y:py,vx:Math.cos(a)*v*innerWidth/600,vy:Math.sin(a)*v*innerWidth/600,l:1.4,c:col,h:false})}},k*220))}
+  finale.big=bigBoom;
+  function rest(){
     document.body.appendChild(Object.assign(document.createElement("div"),{className:"year",innerHTML:"<p><span>20</span><em><span class='old'>26</span><span class='new'>27</span></em></p>"}));
-    for(let i=0;i<40;i++)setTimeout(()=>{launch();if(i%3==0){bang();boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},i*150)},6200);
-  setTimeout(()=>{noise(.6,1500,300,.3);chime(.4)},7800);
+    for(let i=0;i<40;i++)setTimeout(()=>{launch();if(i%3==0){bang();boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},i*150);
+  setTimeout(()=>{noise(.6,1500,300,.3);chime(.4)},1600);
   setTimeout(()=>{
     const show_=setInterval(()=>{if(!document.hidden){launch();bang();boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},900);
     // tap the sky for your own firework
@@ -277,7 +289,8 @@ function finale(){
     btn("🔁 Watch again",()=>{clearInterval(show_);clearInterval(rise);
       document.querySelectorAll(".year,.end").forEach(el=>el.remove());d.remove();c.style.zIndex=0;finale()});
     document.body.appendChild(bar);
-  },9800);
+  },3600);
+  }
 }
 $("wish").onclick=()=>{if(locked())return later();
   say("Type your wish, then let it fly.");
@@ -314,7 +327,7 @@ function draw(t){
   x.globalCompositeOperation="destination-out";x.globalAlpha=.22;x.fillRect(0,0,c.width,c.height);
   x.globalCompositeOperation="source-over";
   R=R.filter(q=>{q.y-=9;x.globalAlpha=1;x.fillStyle="#ffe9a0";x.fillRect(q.x,q.y,3,8);
-    if(q.y>q.top)return true; boom(q.x,q.y);return false});
+    if(q.y>q.top)return true; (q.big?finale.big:boom)(q.x,q.y);return false});
   x.fillStyle="#fff";
   stars.forEach(s=>{x.globalAlpha=.3+.3*Math.sin(t/600+s[2]);x.fillRect(s[0]*c.width,s[1]*c.height,2,2)});
   P=P.filter(p=>p.l>0);
