@@ -111,6 +111,8 @@ dialog.letter #sign{display:none}
 @media(prefers-reduced-motion:reduce){.float{display:none}}
 .fire{font-size:1.6rem;box-shadow:0 0 30px #ffb347;animation:pop .6s,pulse 1.2s .6s ease-in-out infinite alternate}
 @keyframes pulse{to{scale:1.08}}
+.num{font:900 55vmin Georgia,serif;color:#ffd76a;text-shadow:0 0 30px #ffb347,0 0 60px #ff8fb8;animation:num 1s both}
+@keyframes num{from{scale:2;opacity:0}30%{scale:1;opacity:1}to{scale:.8;opacity:.4}}
 </style>
 </head>
 <body>
@@ -169,6 +171,8 @@ With all my sincerity,
 Your admirer,
 The one who's grateful to have a chance to pursue you. ❤️`;
 // ======================
+// add #test10 to the link to rehearse the last 10 seconds
+const NEW_YEAR = location.hash.includes("test10") ? Date.now()+14000 : +new Date(2027,0,1);
 const $ = id => document.getElementById(id);
 $("title").textContent = "Lanterns for " + HER_NAME;
 let opened = 0, done = false, asked = false;
@@ -239,10 +243,12 @@ function stage(html,ms,then){const d=Object.assign(document.createElement("div")
   document.body.appendChild(d);setTimeout(()=>{d.remove();then()},ms)}
 
 // extras
-const locked = () => !location.hash.includes("preview") && Date.now() < new Date(2027,0,1);
+const locked = () => !location.hash.includes("preview") && Date.now() < NEW_YEAR;
 function add(tag,props){const el=Object.assign(document.createElement(tag),props);$("extra").appendChild(el);return el}
 function say(text){$("extra").innerHTML="";$("msg").textContent=text;if(!$("box").open)$("box").showModal()}
-function later(){say("Not yet, my princess. This opens at midnight.")}
+const TEASERS=["Not yet, my princess. Come back at midnight.","Something is waiting for you at midnight. 🤫","This lantern is saving its wish for 2027.","Patience, my pretty queen. It's worth the wait.","No peeking! 🙈"];
+let tease=0;
+function later(){say(TEASERS[tease++%TEASERS.length])}
 const ENV='<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i><b class="to">To: Caila Mae</b><b class="seal">♥</b></div>';
 function envelope(){
   const d=Object.assign(document.createElement("div"),{className:"stage black"});
@@ -341,8 +347,14 @@ requestAnimationFrame(draw);
 // dialogs sit above the canvas, so hearts show around them
 
 // countdown to midnight, on her phone's clock
-const NEW_YEAR=new Date(2027,0,1); let wasBefore=Date.now()<NEW_YEAR;
+let wasBefore=Date.now()<NEW_YEAR;
+let ten, last;
 function tick(){
+  const n=Math.ceil((NEW_YEAR-Date.now())/1000);
+  if(n>0&&n<=10){
+    if(!ten){if($("box").open)$("box").close();ten=document.body.appendChild(Object.assign(document.createElement("div"),{className:"stage black"}))}
+    if(n!==last){last=n;ten.innerHTML='<b class="num">'+n+'</b>';if(A)chime()}
+  } else if(ten){ten.remove();ten=null}
   const s=Math.max(0,Math.floor((NEW_YEAR-Date.now())/1000));
   if(!s){
     $("count").textContent="Happy New Year, my princess!";
@@ -352,7 +364,7 @@ function tick(){
   $("count").innerHTML=[[s/86400,"days"],[s/3600%24,"hours"],[s/60%60,"mins"],[s%60,"secs"]]
     .map(([v,l])=>"<div><b>"+Math.floor(v)+"</b>"+l+"</div>").join("");
 }
-tick(); setInterval(tick,1000);
+tick(); setInterval(tick,200);
 if(!wasBefore) show();
 </script>
 </body>
