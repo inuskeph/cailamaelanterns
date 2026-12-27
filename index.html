@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Caila Mae</title>
+<meta property="og:title" content="A little something for Caila Mae">
+<meta name="claude:search" content="A New Year lantern wishes page. Tap floating lanterns to release them into the night sky and read a message inside each one.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--top:#14163a;--low:#4a2f63;--ink:#fff4df;--paper:#fff0d2;--dark:#3a2140;box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--top),var(--low)) fixed;color:var(--ink);font-family:Gaegu,"Comic Sans MS",cursive;text-align:center;overflow-x:hidden}
+main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:20px 16px;box-sizing:border-box;max-width:460px;margin:auto}
+h1{font-size:2.1rem;margin:0}
+p{font-size:1.25rem;margin:6px 0}
+#sky{flex:none;height:450px;display:grid;grid-template-columns:repeat(2,1fr);place-items:center;min-height:0}
+.l{width:76px;height:96px;border:0;cursor:pointer;border-radius:45% 45% 28% 28%;background:radial-gradient(ellipse at 50% 85%,#fff3b0,#ffab4a 50%,#e4603f);box-shadow:0 0 34px #ff9d4a99;animation:bob 4s ease-in-out infinite alternate}
+.l:nth-child(even){animation-delay:-2s;margin-top:30px}
+.l:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
+.l.go{animation:rise 1.6s ease-in forwards;pointer-events:none}
+@keyframes bob{to{translate:0 -12px}}
+@keyframes rise{to{translate:0 -90vh;scale:.3;opacity:0}}
+dialog{background:var(--paper);color:var(--dark);border:0;border-radius:18px;padding:26px;width:min(78vw,320px);font-family:inherit}
+dialog::backdrop{background:#0b0a2299}
+dialog p{font-size:1.6rem}
+dialog button{font:700 1.2rem Gaegu,cursive;background:var(--dark);color:var(--paper);border:0;border-radius:99px;padding:10px 24px}
+@media(prefers-reduced-motion:reduce){.l{animation:none}.l.go{animation:none;opacity:0}}
+#count{display:flex;justify-content:center;gap:8px;margin:8px 0}
+#count div{min-width:62px;padding:6px 0;border-radius:14px;background:#fff4df1f;font-size:.95rem}
+#count b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+#fx{z-index:0;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+dialog[open]{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:.6;opacity:0}}
+h1{animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 18px #ffb3d1}}
+@media(prefers-reduced-motion:reduce){h1,dialog[open]{animation:none}#fx{display:none}}
+.btn{font:700 1.2rem Gaegu,cursive;background:var(--paper);color:var(--dark);border:0;border-radius:99px;padding:12px 18px;margin:6px;cursor:pointer}
+body.locked .lock{opacity:.45;filter:grayscale(.6)}
+#heart{position:fixed;right:14px;top:45%;z-index:2;background:none;border:0;color:#ff8fb8;opacity:.35;font-size:1.1rem}
+dialog img{max-width:100%;border-radius:10px}
+dialog input{font:1.2rem Gaegu,cursive;width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid var(--dark)}
+.flash{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#fff3b0cc,#ff8fb855 25%,transparent 60%);animation:flash .9s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0;scale:1.3}}
+@media(prefers-reduced-motion:reduce){.flash{display:none}}
+.l{width:92px;height:122px;padding:0;background:none;border-radius:40%;box-shadow:none;filter:drop-shadow(0 0 16px #ff9a3caa)}
+.l svg{width:100%;height:100%;display:block;pointer-events:none}
+.fl{transform-origin:50px 112px;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(.85,1.18);opacity:.8}}
+body.locked #sky.lock{filter:saturate(.7)}
+body.locked .lock .l{opacity:1}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p>From: Mark Bryan</p>
+<div id="count" aria-label="Countdown to 2027"></div>
+<p id="hint">Tap a lantern to let it go.</p>
+<div id="sky" class="lock"></div>
+<div>
+<button class="btn lock" id="env">✉️ Secret letter</button>
+<button class="btn" id="jar">🫙 Princess jar</button>
+<button class="btn" id="date">📅 Pick a date</button>
+<button class="btn" id="wish">🏮 Make a wish</button>
+<button class="btn" id="song">🎵 Our song</button>
+</div>
+</main>
+<dialog id="box"><p id="msg"></p><div id="extra"></div><p id="sign">From: Mark Bryan 💗</p><button id="close">Keep this one</button></dialog>
+<canvas id="fx"></canvas>
+<button id="heart" aria-label="Hidden heart">♥</button>
+<script>
+// ===== EDIT THESE =====
+const HER_NAME = "Caila Mae";
+const WISHES = [
+ "Caila Mae, my pretty princess, I hope 2027 makes you smile every single day.",
+ "Talking with you makes an ordinary day feel special.",
+ "I wish you rest when you're tired and courage when you're unsure.",
+ "I hope your biggest dream gets closer this year. I'll be cheering for you.",
+ "I'd love to share more food, stories and laughs with you."
+];
+const FINAL = "My pretty princess, my own wish is to keep courting you and getting to know you this year. No rush. Happy New Year.";
+// photos: put files beside index.html, e.g. ["1.jpg","2.jpg"]
+const PHOTOS = [];
+const SONG = ""; // paste a YouTube or Spotify link
+const LETTER = "Dear Caila Mae, you are my pretty princess. I'm happy to start this year thinking of you, and I hope to make you smile through all of it.";
+const REASONS = ["You're my pretty princess.","Your name is my favorite notification.","You make me want to be a better man.","Talking to you is the best part of my day."];
+const DATES = ["Coffee","Sunset walk","Street food","Surprise me"];
+// ======================
+const $ = id => document.getElementById(id);
+$("title").textContent = "Lanterns for " + HER_NAME;
+let opened = 0, done = false;
+function start(){
+  opened = 0; done = false; $("sky").innerHTML = "";
+  $("hint").textContent = "Tap a lantern to let it go.";
+  WISHES.forEach((w,i)=>{
+    const b = document.createElement("button");
+    b.className = "l";
+    const P1="M50 4C80 4 97 22 95 48C93 74 80 96 73 112Q50 120 27 112C20 96 7 74 5 48C3 22 20 4 50 4Z";
+    b.innerHTML=`<svg viewBox="0 0 100 132" aria-hidden="true"><defs>
+<radialGradient id="g${i}" cx="50%" cy="82%" r="80%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffd36b"/><stop offset=".6" stop-color="#f58a2e"/><stop offset="1" stop-color="#a93a1c"/></radialGradient>
+<linearGradient id="h${i}"><stop offset="0" stop-color="#4a0d0d" stop-opacity=".55"/><stop offset=".35" stop-color="#4a0d0d" stop-opacity="0"/><stop offset=".65" stop-color="#4a0d0d" stop-opacity="0"/><stop offset="1" stop-color="#4a0d0d" stop-opacity=".55"/></linearGradient></defs>
+<path d="${P1}" fill="url(#g${i})"/><path d="${P1}" fill="url(#h${i})"/>
+<g fill="none" stroke="#7a2a10" stroke-opacity=".35"><path d="M50 4C28 22 27 70 38 116"/><path d="M50 4C72 22 73 70 62 116"/><path d="M50 4V116"/><path d="M7 40Q50 52 93 40M13 74Q50 86 87 74"/></g>
+<ellipse cx="50" cy="113" rx="23" ry="5" fill="#ffe9a0" stroke="#5a2a14" stroke-width="3"/>
+<path class="fl" d="M50 98Q60 110 50 117Q40 110 50 98Z" fill="#fffdf0"/></svg>`; b.setAttribute("aria-label","Lantern "+(i+1));
+    b.onclick = e=>{
+      if(locked()) return later();
+      b.classList.add("go");
+      const q=b.getBoundingClientRect(), bx=q.x+q.width/2, by=q.y+q.height/2;
+      const f=Object.assign(document.createElement("div"),{className:"flash"});
+      f.style.setProperty("--x",bx+"px"); f.style.setProperty("--y",by+"px");
+      document.body.appendChild(f); setTimeout(()=>f.remove(),900);
+      [0,250,500].forEach(d=>setTimeout(()=>burst(bx,by-d/3,45),d)); b.disabled = true;
+      setTimeout(()=>{ say(w); if(PHOTOS[i]) add("img",{src:PHOTOS[i],alt:"A moment of ours"}); opened++; },1200);
+      $("sky").style.pointerEvents = "none";
+    };
+    $("sky").appendChild(b);
+  });
+}
+$("close").onclick = ()=>$("box").close();
+$("box").addEventListener("close",()=>{
+  $("sky").style.pointerEvents = "";
+  if(done) return;
+  if(opened === WISHES.length){
+    done = true; show(); setTimeout(()=>say(FINAL),0);
+    $("hint").textContent = "All your lanterns are in the sky.";
+  }
+});
+start();
+
+// extras
+const locked = () => !location.hash.includes("preview") && Date.now() < new Date(2027,0,1);
+function add(tag,props){const el=Object.assign(document.createElement(tag),props);$("extra").appendChild(el);return el}
+function say(text){$("extra").innerHTML="";$("msg").textContent=text;if(!$("box").open)$("box").showModal()}
+function later(){say("Not yet, my princess. This opens at midnight.")}
+$("env").onclick=()=>locked()?later():say(LETTER);
+$("jar").onclick=()=>say(REASONS[Math.random()*REASONS.length|0]);
+$("date").onclick=()=>{say("Which would you like? Only if you want to.");
+  DATES.forEach(d=>add("button",{textContent:d,className:"btn",onclick:()=>{
+    say(d+" it is. Send me your pick whenever you like.");
+    if(navigator.share) add("button",{textContent:"Send to Mark",className:"btn",onclick:()=>navigator.share({text:"My pick: "+d}).catch(()=>{})});
+  }}))};
+$("wish").onclick=()=>{say("Type your wish, then let it fly.");
+  const i=add("input",{maxLength:100,ariaLabel:"Your wish"});
+  add("button",{textContent:"Let it fly",className:"btn",onclick:()=>{
+    if(!i.value.trim())return;
+    const w=i.value;burst(innerWidth/2,innerHeight/2,80);
+    say("\uD83C\uDFEE "+w+" (Screenshot this if you want to share it.)")}})};
+$("song").onclick=()=>SONG?window.open(SONG,"_blank","noopener"):say("Our song is coming soon.");
+$("heart").onclick=()=>{show();say("You found my hidden heart. It was yours anyway.")};
+document.body.classList.toggle("locked",locked());
+setInterval(()=>document.body.classList.toggle("locked",locked()),1000);
+// background fireworks
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)
+  setInterval(()=>{if(!document.hidden)launch()},900);
+
+// effects
+const c=$("fx"), x=c.getContext("2d"); let P=[];
+const size=()=>{c.width=innerWidth;c.height=innerHeight}; size(); onresize=size;
+const COL=["#ffd27a","#ff8fb8","#fff4df","#b79cff"];
+function burst(px,py,n){
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=1+Math.random()*4;
+    P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:COL[i%4],h:false})}
+}
+let R=[];
+function boom(px,py){const col=COL[Math.random()*4|0];
+  for(let i=0;i<90;i++){const a=i/90*6.283,v=i%3?3+Math.random()*2:1.8;
+    P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col,h:false})}}
+function launch(){R.push({x:innerWidth*(.1+Math.random()*.8),y:innerHeight,top:innerHeight*(.08+Math.random()*.4)})}
+function show(){for(let i=0;i<8;i++)setTimeout(launch,i*350)}
+const stars=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()*6]);
+function draw(t){
+  x.globalCompositeOperation="destination-out";x.globalAlpha=.22;x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation="source-over";
+  R=R.filter(q=>{q.y-=9;x.globalAlpha=1;x.fillStyle="#ffe9a0";x.fillRect(q.x,q.y,3,8);
+    if(q.y>q.top)return true; boom(q.x,q.y);return false});
+  x.fillStyle="#fff";
+  stars.forEach(s=>{x.globalAlpha=.3+.3*Math.sin(t/600+s[2]);x.fillRect(s[0]*c.width,s[1]*c.height,2,2)});
+  P=P.filter(p=>p.l>0);
+  P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;
+    if(p.h){x.font="18px serif";x.fillText("\u2665",p.x,p.y)}else{x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill()}});
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+// dialogs sit above the canvas, so hearts show around them
+
+// countdown to midnight, on her phone's clock
+const NEW_YEAR=new Date(2027,0,1); let wasBefore=Date.now()<NEW_YEAR;
+function tick(){
+  const s=Math.max(0,Math.floor((NEW_YEAR-Date.now())/1000));
+  if(!s){
+    $("count").textContent="Happy New Year, my princess!";
+    if(wasBefore){wasBefore=false;show()}
+    return;
+  }
+  $("count").innerHTML=[[s/86400,"days"],[s/3600%24,"hours"],[s/60%60,"mins"],[s%60,"secs"]]
+    .map(([v,l])=>"<div><b>"+Math.floor(v)+"</b>"+l+"</div>").join("");
+}
+tick(); setInterval(tick,1000);
+if(!wasBefore) show();
+</script>
+</body>
+</html>
