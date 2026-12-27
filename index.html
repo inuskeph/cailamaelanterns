@@ -79,6 +79,11 @@ dialog.letter #msg{white-space:pre-line;text-align:left;font-size:1.25rem}
 dialog.letter #sign{display:none}
 .word{font-size:3rem;padding:0 20px;animation:word 3s forwards}
 @keyframes word{0%{scale:0;opacity:0}20%{scale:1.15;opacity:1}30%,80%{scale:1;opacity:1}100%{opacity:0}}
+.year{position:fixed;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;animation:yearin 1.4s cubic-bezier(.2,1.5,.4,1) both}
+.year span{font:900 34vmin/1 Georgia,serif;letter-spacing:.02em;background:linear-gradient(110deg,#b8791f 20%,#ffd76a 35%,#fffbe6 50%,#ff8fb8 65%,#b8791f 80%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 4px 0 #5a2a14) drop-shadow(0 0 22px #ffb347)}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes yearin{from{scale:0;rotate:-12deg;opacity:0}}
+@media(prefers-reduced-motion:reduce){.year,.year span{animation:none}}
 </style>
 </head>
 <body>
@@ -218,6 +223,7 @@ function finale(){
   word("Happy New Year, my pretty queen! 👑");
   setTimeout(()=>word("I love you ❤️"),3000);
   setTimeout(()=>{d.innerHTML="";c.style.zIndex=5;
+    document.body.appendChild(Object.assign(document.createElement("div"),{className:"year",innerHTML:"<span>2027</span>"}));
     for(let i=0;i<40;i++)setTimeout(()=>{launch();if(i%3==0){noise(.7,2000,120,.35);boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},i*150)},6200);
   setTimeout(()=>setInterval(()=>{if(!document.hidden){launch();noise(.7,2000,120,.2);boom(Math.random()*innerWidth,Math.random()*innerHeight*.7)}},900),6200);
 }
