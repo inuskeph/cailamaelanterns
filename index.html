@@ -121,7 +121,7 @@ dialog.letter #sign{display:none}
 <p id="hint">Tap a lantern to let it go.</p>
 <div id="sky" class="lock"></div>
 <div>
-<button class="btn lock" id="wish">🏮 Make a wish</button>
+<button class="btn lock" id="wish" hidden>🏮 Make a wish</button>
 </div>
 </main>
 <dialog id="box"><p id="msg"></p><div id="extra"></div><p id="sign">From: Mark Bryan 💗</p><button id="close">Keep this one</button></dialog>
@@ -171,7 +171,7 @@ The one who's grateful to have a chance to pursue you. ❤️`;
 // ======================
 const $ = id => document.getElementById(id);
 $("title").textContent = "Lanterns for " + HER_NAME;
-let opened = 0, done = false;
+let opened = 0, done = false, asked = false;
 function start(){
   opened = 0; done = false; $("sky").innerHTML = "";
   $("hint").textContent = "Tap a lantern to let it go.";
@@ -204,7 +204,9 @@ $("close").onclick = ()=>$("box").close();
 $("box").addEventListener("click",e=>{if(e.target===$("box"))$("box").close()});
 $("box").addEventListener("close",()=>{
   $("sky").style.pointerEvents = "";
-  if(done) return;
+  if(done){ // last message closed: the wish box pops up by itself
+    if(!asked){asked=true;$("wish").hidden=false;setTimeout(()=>$("wish").onclick(),500)}
+    return}
   if(opened === WISHES.length){
     done = true; show(); setTimeout(()=>say(FINAL),0);
     $("hint").textContent = "All your lanterns are in the sky.";
