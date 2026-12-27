@@ -69,6 +69,14 @@ dialog input{background:#fff;color:#222}
 dialog:has(input){margin-top:8vh}
 dialog:has(input) #sign,dialog:has(input) #close{display:none}
 dialog:has(input)::after{content:"Tap outside to cancel";font-size:1rem}
+.black{background:#000}
+.tap{background:none;border:0;color:#fff4df;font:700 1.5rem Gaegu,cursive;display:grid;gap:40px;justify-items:center;cursor:pointer}
+.tap .ev i{display:block}
+.black .ev .paper,.black .ev .flap{animation-play-state:paused}
+.black.open .ev .paper,.black.open .ev .flap{animation-play-state:running}
+dialog.letter{box-sizing:border-box;max-height:85%;overflow-y:auto;width:min(88vw,380px)}
+dialog.letter #msg{white-space:pre-line;text-align:left;font-size:1.25rem}
+dialog.letter #sign{display:none}
 </style>
 </head>
 <body>
@@ -80,10 +88,7 @@ dialog:has(input)::after{content:"Tap outside to cancel";font-size:1rem}
 <div id="sky" class="lock"></div>
 <div>
 <button class="btn lock" id="env">✉️ Secret letter</button>
-<button class="btn" id="jar">🫙 Princess jar</button>
-<button class="btn" id="date">📅 Pick a date</button>
-<button class="btn" id="wish">🏮 Make a wish</button>
-<button class="btn" id="song">🎵 Our song</button>
+<button class="btn lock" id="wish">🏮 Make a wish</button>
 </div>
 </main>
 <dialog id="box"><p id="msg"></p><div id="extra"></div><p id="sign">From: Mark Bryan 💗</p><button id="close">Keep this one</button></dialog>
@@ -102,10 +107,34 @@ const WISHES = [
 const FINAL = "My pretty princess, my own wish is to keep courting you and getting to know you this year. No rush. Happy New Year.";
 // photos: put files beside index.html, e.g. ["1.jpg","2.jpg"]
 const PHOTOS = [];
-const SONG = ""; // paste a YouTube or Spotify link
-const LETTER = "Dear Caila Mae, you are my pretty princess. I'm happy to start this year thinking of you, and I hope to make you smile through all of it.";
-const REASONS = ["You're my pretty princess.","Your name is my favorite notification.","You make me want to be a better man.","Talking to you is the best part of my day."];
-const DATES = ["Coffee","Sunset walk","Street food","Surprise me"];
+const LETTER = `To My Pretty Queen, Caila Mae, 👑❤️
+
+Happy New Year, my pretty queen!
+
+As we welcome another year, I just want to remind you how thankful I am that you came into my life. I never expected that a simple conversation with someone could turn into something this special. I didn't know that getting to know you would eventually make me look forward to every message, every conversation, and every little moment we share.
+
+Caila Mae, I want you to know that I'm genuinely happy that you gave me the chance to court you. It may only be the beginning, but I hope you know how much this opportunity means to me.
+
+I know we still have so much to discover about each other. There will be days when we laugh, days when we misunderstand each other, and days when things might not go as planned. But I hope we always choose to understand each other rather than give up easily.
+
+I'm not promising to be perfect because I know I have flaws too. But I promise to be genuine with you, to respect you, to listen to you, and to make an effort even in the smallest ways. I don't just want to make you smile today; I want to give you reasons to keep smiling in the days ahead.
+
+You deserve to be appreciated, respected, and treated with sincerity. And I hope that through time, I can show you that my intentions are real.
+
+As this new year begins, I don't know what beautiful things are waiting for us, but one thing is certain: I'm excited to get to know you more, create memories with you, and make this journey worth remembering.
+
+Thank you for coming into my life, Caila Mae. Thank you for giving me a chance to show you how special you are to me.
+
+Happy New Year, my pretty queen. May this year be filled with happiness, answered prayers, beautiful memories, and perhaps a little more of us.
+
+And if there's one thing I wish for this new year, it's that I get to see more of your smiles and become one of the reasons behind them.
+
+Here's to you, to me, and to the beautiful beginning of our story. ❤️
+
+With all my sincerity,
+
+Your admirer,
+The one who's grateful to have a chance to pursue you. ❤️`;
 // ======================
 const $ = id => document.getElementById(id);
 $("title").textContent = "Lanterns for " + HER_NAME;
@@ -169,26 +198,27 @@ const locked = () => !location.hash.includes("preview") && Date.now() < new Date
 function add(tag,props){const el=Object.assign(document.createElement(tag),props);$("extra").appendChild(el);return el}
 function say(text){$("extra").innerHTML="";$("msg").textContent=text;if(!$("box").open)$("box").showModal()}
 function later(){say("Not yet, my princess. This opens at midnight.")}
-$("env").onclick=()=>{if(locked())return later();
-  noise(.5,900,3500,.35,.3);noise(.6,3000,1200,.25,1);chime(1.6);
-  stage('<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>',2300,()=>say(LETTER))};
-$("jar").onclick=()=>say(REASONS[Math.random()*REASONS.length|0]);
-$("date").onclick=()=>{say("Which would you like? Only if you want to.");
-  DATES.forEach(d=>add("button",{textContent:d,className:"btn",onclick:()=>{
-    say(d+" it is. Send me your pick whenever you like.");
-    if(navigator.share) add("button",{textContent:"Send to Mark",className:"btn",onclick:()=>navigator.share({text:"My pick: "+d}).catch(()=>{})});
-  }}))};
-$("wish").onclick=()=>{say("Type your wish, then let it fly.");
+const ENV='<div class="ev"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>';
+function envelope(){
+  const d=Object.assign(document.createElement("div"),{className:"stage black"});
+  d.innerHTML='<button class="tap">'+ENV+'<span>Tap to open</span></button>';
+  document.body.appendChild(d); chime();
+  d.firstChild.onclick=()=>{
+    d.firstChild.disabled=true; d.classList.add("open");
+    noise(.5,900,3500,.35,.3);noise(.6,3000,1200,.25,1);chime(1.6);
+    setTimeout(()=>{say(LETTER);$("box").classList.add("letter");$("box").scrollTop=0;
+      $("box").addEventListener("close",()=>{d.remove();$("box").classList.remove("letter")},{once:true})},2300)};
+}
+$("env").onclick=()=>locked()?later():envelope();
+$("wish").onclick=()=>{if(locked())return later();
+  say("Type your wish, then let it fly.");
   const i=add("input",{maxLength:100,ariaLabel:"Your wish"});
   add("button",{textContent:"Let it fly",className:"btn",onclick:()=>{
     if(!i.value.trim())return;
-    const w=i.value;i.blur();$("box").close();
+    i.blur();$("box").close();
     const svg=document.querySelector("#sky svg").outerHTML;
     noise(.25,1500,400,.5);chime(.3);noise(2,250,2000,.3,1.3);
-    burst(innerWidth/2,innerHeight/2,80);
-    stage('<div class="big">'+svg+'</div>',3200,()=>
-    say("\uD83C\uDFEE "+w+" (Screenshot this if you want to share it.)"))}})};
-$("song").onclick=()=>SONG?window.open(SONG,"_blank","noopener"):say("Our song is coming soon.");
+    stage('<div class="big">'+svg+'</div>',3200,envelope)}})};
 $("heart").onclick=()=>{show();say("You found my hidden heart. It was yours anyway.")};
 document.body.classList.toggle("locked",locked());
 setInterval(()=>document.body.classList.toggle("locked",locked()),1000);
